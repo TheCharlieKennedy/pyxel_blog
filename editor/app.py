@@ -36,7 +36,7 @@ class BlogEditorApp:
 
         # Check if we need to prompt for directories
         if not self.settings.has_directories():
-            self._prompt_for_directories()
+            self._select_blog_directory()
 
         # Start with post list
         self._show_post_list()
@@ -47,6 +47,19 @@ class BlogEditorApp:
 
         # Run the app
         pyxel.run(self.update, self.draw)
+
+    def _select_blog_directory(self):
+        """Prompt user to select blog directory and then auto-configure assets."""
+        # Select directory
+        blog_dir = self.file_manager.select_directory("Select Blog Posts Directory")
+        if blog_dir:
+            self.settings.blog_dir = blog_dir
+            self.file_manager.blog_dir = blog_dir
+            # Automatically set up assets directory as sibling to blog directory
+            assets_dir = blog_dir.parent / "assets"
+            assets_dir.mkdir(parents=True, exist_ok=True)
+            self.settings.assets_dir = assets_dir
+            self.image_handler.assets_dir = assets_dir
 
     def _prompt_for_directories(self):
         """Prompt user to select blog and assets directories."""
@@ -88,7 +101,7 @@ class BlogEditorApp:
 
         # Ctrl+O to open different directory
         if pyxel.btnp(pyxel.KEY_O) and pyxel.btn(pyxel.KEY_LCTRL):
-            self._prompt_for_directories()
+            self._select_blog_directory()
             self._show_post_list()
             return
 
@@ -111,6 +124,11 @@ class BlogEditorApp:
             self._show_post_list()
         elif action == "toggle_drafts":
             self._show_drafts = result["show"]
+            self._show_post_list()
+        
+        # Directory actions
+        elif action == "change_directory"
+            self._select_blog_directory()
             self._show_post_list()
 
         # Editor actions
