@@ -1,7 +1,7 @@
 """Blog post list screen."""
 import pyxel
 
-from editor.config import Colors, SCREEN_WIDTH, SCREEN_HEIGHT, PADDING
+from editor.config import Colours, SCREEN_WIDTH, SCREEN_HEIGHT, PADDING
 from ui.components import Button, ScrollableList
 from core.post import Post
 from .base import Screen
@@ -65,10 +65,10 @@ class PostListScreen(Screen):
 
     def draw(self):
         """Draw the blog post list screen."""
-        pyxel.cls(Colors.BG_PRIMARY)
+        pyxel.cls(Colours.BG_PRIMARY)
 
-        pyxel.text(PADDING, 10, "Blog Posts", Colors.ACCENT)
-        pyxel.text(PADDING, 20, f"{len(self.posts)} posts", Colors.TEXT_SECONDARY)
+        pyxel.text(PADDING, 10, "Blog Posts", Colours.ACCENT)
+        pyxel.text(PADDING, 20, f"{len(self.posts)} posts", Colours.TEXT_SECONDARY)
 
         self.list.draw()
 

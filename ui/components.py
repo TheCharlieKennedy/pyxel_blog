@@ -2,7 +2,7 @@
 import pyxel
 
 from editor.config import (
-    Colors, CHAR_WIDTH, CHAR_HEIGHT, LINE_HEIGHT, PADDING,
+    Colours, CHAR_WIDTH, CHAR_HEIGHT, LINE_HEIGHT, PADDING,
     BUTTON_HEIGHT, INPUT_HEIGHT, CURSOR_BLINK_RATE
 )
 
@@ -39,18 +39,18 @@ class Button:
     def draw(self):
         """Draw the button."""
         if self.pressed and self.hovered:
-            bg_color = Colors.ACCENT
+            bg_color = Colours.ACCENT
         elif self.hovered:
-            bg_color = Colors.ACCENT_HOVER
+            bg_color = Colours.ACCENT_HOVER
         else:
-            bg_color = Colors.BG_SECONDARY
+            bg_color = Colours.BG_SECONDARY
 
         pyxel.rect(self.x, self.y, self.width, self.height, bg_color)
-        pyxel.rectb(self.x, self.y, self.width, self.height, Colors.BORDER)
+        pyxel.rectb(self.x, self.y, self.width, self.height, Colours.BORDER)
 
         text_x = self.x + (self.width - len(self.text) * CHAR_WIDTH) // 2
         text_y = self.y + (self.height - CHAR_HEIGHT) // 2
-        pyxel.text(text_x, text_y, self.text, Colors.TEXT_PRIMARY)
+        pyxel.text(text_x, text_y, self.text, Colours.TEXT_PRIMARY)
 
 
 class TextInput:
@@ -173,10 +173,10 @@ class TextInput:
     def draw(self):
         """Draw the input field."""
         # Background
-        bg_color = Colors.BG_PRIMARY if self.focused else Colors.BG_SECONDARY
+        bg_color = Colours.BG_PRIMARY if self.focused else Colours.BG_SECONDARY
         pyxel.rect(self.x, self.y, self.width, self.height, bg_color)
         pyxel.rectb(self.x, self.y, self.width, self.height,
-                    Colors.ACCENT if self.focused else Colors.BORDER)
+                    Colours.ACCENT if self.focused else Colours.BORDER)
 
         # Text or placeholder
         text_y = self.y + (self.height - CHAR_HEIGHT) // 2
@@ -184,15 +184,15 @@ class TextInput:
 
         if self.text:
             visible_text = self.text[self.scroll_offset:self.scroll_offset + visible_chars]
-            pyxel.text(self.x + PADDING, text_y, visible_text, Colors.TEXT_PRIMARY)
+            pyxel.text(self.x + PADDING, text_y, visible_text, Colours.TEXT_PRIMARY)
         elif not self.focused:
             pyxel.text(self.x + PADDING, text_y, self.placeholder[:visible_chars],
-                       Colors.TEXT_SECONDARY)
+                       Colours.TEXT_SECONDARY)
 
         # Cursor
         if self.focused and self.cursor_visible:
             cursor_x = self.x + PADDING + (self.cursor_pos - self.scroll_offset) * CHAR_WIDTH
-            pyxel.rect(cursor_x, self.y + 2, 1, self.height - 4, Colors.TEXT_PRIMARY)
+            pyxel.rect(cursor_x, self.y + 2, 1, self.height - 4, Colours.TEXT_PRIMARY)
 
 
 class ScrollableList:
@@ -267,12 +267,12 @@ class ScrollableList:
     def draw(self):
         """Draw the list."""
         # Background
-        pyxel.rect(self.x, self.y, self.width, self.height, Colors.BG_PRIMARY)
-        pyxel.rectb(self.x, self.y, self.width, self.height, Colors.BORDER)
+        pyxel.rect(self.x, self.y, self.width, self.height, Colours.BG_PRIMARY)
+        pyxel.rectb(self.x, self.y, self.width, self.height, Colours.BORDER)
 
         if not self.items:
             pyxel.text(self.x + PADDING, self.y + PADDING, "No items",
-                       Colors.TEXT_SECONDARY)
+                       Colours.TEXT_SECONDARY)
             return
 
         visible_count = self.height // self.item_height
@@ -287,15 +287,15 @@ class ScrollableList:
             # Selection highlight
             if item_index == self.selected_index:
                 pyxel.rect(self.x + 1, item_y, self.width - 2,
-                           self.item_height, Colors.ACCENT)
+                           self.item_height, Colours.ACCENT)
 
             # Item text (truncate if too long)
             max_chars = (self.width - PADDING * 2) // CHAR_WIDTH
             text = self.items[item_index][:max_chars]
-            pyxel.text(self.x + PADDING, item_y + 2, text, Colors.TEXT_PRIMARY)
+            pyxel.text(self.x + PADDING, item_y + 2, text, Colours.TEXT_PRIMARY)
 
         # Scrollbar
         if len(self.items) > visible_count:
             scrollbar_height = max(10, self.height * visible_count // len(self.items))
             scrollbar_y = self.y + (self.height - scrollbar_height) * self.scroll_offset // (len(self.items) - visible_count)
-            pyxel.rect(self.x + self.width - 4, scrollbar_y, 3, scrollbar_height, Colors.DARK_GRAY)
+            pyxel.rect(self.x + self.width - 4, scrollbar_y, 3, scrollbar_height, Colours.DARK_GRAY)

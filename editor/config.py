@@ -16,9 +16,9 @@ TITLE = "Blog Editor"
 FPS = 30
 
 # ===========================================
-# COLOR PALETTE (Pyxel defaults)
+# COLOUR PALETTE (Pyxel defaults)
 # ===========================================
-class Colors:
+class Colours:
     BLACK = 0
     DARK_BLUE = 1
     DARK_PURPLE = 2

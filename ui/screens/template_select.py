@@ -1,7 +1,7 @@
 """Template selection screen."""
 import pyxel
 
-from editor.config import Colors, SCREEN_WIDTH, SCREEN_HEIGHT, CHAR_WIDTH
+from editor.config import Colours, SCREEN_WIDTH, SCREEN_HEIGHT, CHAR_WIDTH
 from ui.components import Button, ScrollableList
 from .base import Screen
 
@@ -39,7 +39,7 @@ class TemplateSelectScreen(Screen):
 
     def draw(self):
         """Draw template selection."""
-        pyxel.rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Colors.BLACK)
+        pyxel.rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Colours.BLACK)
 
         # Dialog box
         dialog_x = SCREEN_WIDTH // 4 - 10
@@ -47,13 +47,13 @@ class TemplateSelectScreen(Screen):
         dialog_w = SCREEN_WIDTH // 2 + 20
         dialog_h = 210
 
-        pyxel.rect(dialog_x, dialog_y, dialog_w, dialog_h, Colors.BG_SECONDARY)
-        pyxel.rectb(dialog_x, dialog_y, dialog_w, dialog_h, Colors.ACCENT)
+        pyxel.rect(dialog_x, dialog_y, dialog_w, dialog_h, Colours.BG_SECONDARY)
+        pyxel.rectb(dialog_x, dialog_y, dialog_w, dialog_h, Colours.ACCENT)
 
         # Title
         title = "Select Template"
         title_x = SCREEN_WIDTH // 2 - len(title) * CHAR_WIDTH // 2
-        pyxel.text(title_x, 40, title, Colors.ACCENT)
+        pyxel.text(title_x, 40, title, Colours.ACCENT)
 
         self.list.draw()
         self.cancel_btn.draw()

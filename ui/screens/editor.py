@@ -3,10 +3,11 @@ import pyxel
 from datetime import date
 
 from editor.config import (
-    Colors, SCREEN_WIDTH, SCREEN_HEIGHT, CHAR_WIDTH,
+    Colours, SCREEN_WIDTH, SCREEN_HEIGHT, CHAR_WIDTH,
     LINE_HEIGHT, PADDING, CURSOR_BLINK_RATE
 )
 from ui.components import Button, TextInput
+from ui.context_menu import ContextMenu, get_editor_menu_items
 from core.post import Post
 from .base import Screen
 
@@ -38,6 +39,7 @@ class EditorScreen(Screen):
         self.back_btn = Button(PADDING, 5, "Back", 40)
         self.preview_btn = Button(SCREEN_WIDTH - PADDING - 110, 5, "Preview", 55)
         self.draft_btn = Button(260, 5, "Draft: ON" if self.post.draft else "Draft: OFF", 70)
+        self.context_menu = ContextMenu()
 
         # Editor area
         self.editor_y = 25
@@ -50,6 +52,17 @@ class EditorScreen(Screen):
 
     def update(self) -> dict | None:
         """Update editor. Returns action dict or None."""
+        # Context menu
+        if self.context_menu.visible:
+                action = self.context_menu.update()
+                if action:
+                    return self._handle_context_action(action)
+                return None
+
+        #Right-click for menu
+        if pyxel.btnp(pyxel.MOUSE_BUTTON_RIGHT):
+            self.context_menu.show(pyxel.mouse_x, pyxel.mouse_y, get_editor_menu_items())
+
         # Title input
         self.title_input.update()
         self.post.title = self.title_input.text
@@ -92,6 +105,20 @@ class EditorScreen(Screen):
             if self.status_timer == 0:
                 self.status_message = ""
 
+        return None
+
+    def _handle_context_action(self, action:str) -> dict | None:
+        """Handle Right-click menu actions."""
+        if action == "insert_image":
+            return {"action": "insert_image", "callback": self._insert_text}
+        elif action == "insert_code":
+            self.insert_text("\n'''\n\n'''\n")
+        elif action == "insert_heading":
+            self.insert_text("\n## ")
+        elif action == "":
+            return {"action": "save", "post": self._get_updated_post()}
+        elif action == "preview":
+            return {"action": "preview", "post": self._get_updated_post()}
         return None
 
     def _handle_editor_input(self):
@@ -247,10 +274,10 @@ class EditorScreen(Screen):
 
     def draw(self):
         """Draw the editor screen."""
-        pyxel.cls(Colors.BG_PRIMARY)
+        pyxel.cls(Colours.BG_PRIMARY)
 
         # Top bar
-        pyxel.rect(0, 0, SCREEN_WIDTH, 20, Colors.BG_SECONDARY)
+        pyxel.rect(0, 0, SCREEN_WIDTH, 20, Colours.BG_SECONDARY)
         self.back_btn.draw()
         self.title_input.draw()
         self.draft_btn.draw()
@@ -258,11 +285,11 @@ class EditorScreen(Screen):
         self.save_btn.draw()
 
         # Editor area background
-        pyxel.rect(0, self.editor_y, SCREEN_WIDTH, self.editor_height, Colors.BG_PRIMARY)
+        pyxel.rect(0, self.editor_y, SCREEN_WIDTH, self.editor_height, Colours.BG_PRIMARY)
 
         # Line numbers gutter
         gutter_width = 25
-        pyxel.rect(0, self.editor_y, gutter_width, self.editor_height, Colors.BG_SECONDARY)
+        pyxel.rect(0, self.editor_y, gutter_width, self.editor_height, Colours.BG_SECONDARY)
 
         # Draw visible lines
         for i in range(self.visible_lines):
@@ -274,17 +301,17 @@ class EditorScreen(Screen):
 
             # Line number
             line_num = str(line_index + 1).rjust(3)
-            pyxel.text(2, y + 1, line_num, Colors.TEXT_SECONDARY)
+            pyxel.text(2, y + 1, line_num, Colours.TEXT_SECONDARY)
 
             # Line content with simple syntax highlighting
             line = self.lines[line_index]
-            color = Colors.TEXT_PRIMARY
+            color = Colours.TEXT_PRIMARY
             if line.startswith('#'):
-                color = Colors.ACCENT
+                color = Colours.ACCENT
             elif line.startswith('```'):
-                color = Colors.ORANGE
+                color = Colours.ORANGE
             elif line.startswith('- ') or line.startswith('* '):
-                color = Colors.GREEN
+                color = Colours.GREEN
 
             visible_chars = (SCREEN_WIDTH - gutter_width - PADDING) // CHAR_WIDTH
             display_line = line[:visible_chars]
@@ -296,15 +323,18 @@ class EditorScreen(Screen):
             if 0 <= cursor_screen_row < self.visible_lines:
                 cursor_x = gutter_width + PADDING + self.cursor_col * CHAR_WIDTH
                 cursor_y = self.editor_y + cursor_screen_row * LINE_HEIGHT
-                pyxel.rect(cursor_x, cursor_y, 1, LINE_HEIGHT, Colors.TEXT_PRIMARY)
+                pyxel.rect(cursor_x, cursor_y, 1, LINE_HEIGHT, Colours.TEXT_PRIMARY)
 
         # Status bar
         status_y = SCREEN_HEIGHT - 15
-        pyxel.rect(0, status_y, SCREEN_WIDTH, 15, Colors.BG_SECONDARY)
+        pyxel.rect(0, status_y, SCREEN_WIDTH, 15, Colours.BG_SECONDARY)
 
         pos_text = f"Ln {self.cursor_row + 1}, Col {self.cursor_col + 1}"
         pyxel.text(SCREEN_WIDTH - len(pos_text) * CHAR_WIDTH - PADDING,
-                   status_y + 4, pos_text, Colors.TEXT_SECONDARY)
+                   status_y + 4, pos_text, Colours.TEXT_SECONDARY)
 
         if self.status_message:
-            pyxel.text(PADDING, status_y + 4, self.status_message, Colors.ACCENT)
+            pyxel.text(PADDING, status_y + 4, self.status_message, Colours.ACCENT)
+
+        # Right-click menu
+        self.context_menu.draw()
