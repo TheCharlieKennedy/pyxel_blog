@@ -55,8 +55,8 @@ class BlogEditorApp:
         if blog_dir:
             self.settings.blog_dir = blog_dir
             self.file_manager.blog_dir = blog_dir
-            # Automatically set up assets directory as sibling to blog directory
-            assets_dir = blog_dir.parent / "assets"
+            # Automatically set up assets directory as child of blog directory
+            assets_dir = blog_dir / "assets"
             assets_dir.mkdir(parents=True, exist_ok=True)
             self.settings.assets_dir = assets_dir
             self.image_handler.assets_dir = assets_dir
@@ -127,7 +127,7 @@ class BlogEditorApp:
             self._show_post_list()
         
         # Directory actions
-        elif action == "change_directory"
+        elif action == "change_directory":
             self._select_blog_directory()
             self._show_post_list()
 
